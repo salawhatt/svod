@@ -3,3 +3,7 @@ allowBuilds:
   esbuild: false
   lmdb: false
   msgpackr-extract: false
+
+# Временные версии для инструментов сборки. Пересмотреть при обновлении Angular CLI.
+overrides:
+  'semver@7.7.4': '7.8.6'
