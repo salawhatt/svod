@@ -32,6 +32,32 @@ test('заявка открывается с девятью предложени
   await expect(details).toContainText('buyer@example.com');
 });
 
+test('пять будущих этапов продолжают шкалу во всех четырёх сценариях', async ({ page }) => {
+  await page.goto('./');
+  const menu = page.getByRole('group', { name: 'Этап обработки заявки' });
+  const steps = page.getByRole('list', { name: 'Этапы заявки' });
+  const upcoming = steps.getByRole('listitem').filter({ hasText: '(ожидается)' });
+  const labels = ['Счёт оплачен', 'Сборка заказа', 'Готов к отгрузке', 'В доставке', 'Получен'];
+
+  for (const stage of [
+    'Заявка получена',
+    'Подбираем товары',
+    'Предложение частично готово',
+    'Предложение готово',
+  ]) {
+    await page.getByRole('button', { name: 'Демо-режим' }).click();
+    await expect(menu.getByRole('button')).toHaveCount(4);
+    await menu.getByRole('button', { name: stage }).click();
+    await expect(steps.locator('[aria-current="step"]')).toBeVisible();
+    await expect(upcoming).toHaveText(labels.map((label) => `${label} (ожидается)`));
+    await expect(steps.locator('[aria-current="step"] ~ li')).toContainText(labels);
+    await expect(steps.getByRole('button')).toHaveCount(0);
+  }
+
+  await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuetext', '10 из 10');
+  await expect(page.locator('app-order-summary')).toContainText('Не оплачен');
+});
+
 test('этапы доступны с клавиатуры, в том числе на узком экране', async ({ page }) => {
   await page.goto('./?scenario=unknown');
   await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '9');
@@ -42,6 +68,9 @@ test('этапы доступны с клавиатуры, в том числе 
     await expect(toggle).toHaveAttribute('aria-expanded', 'true');
   }
   await expect(page.locator('[aria-current="step"]')).toContainText('Подобрали 9 из 10');
+  await expect(page.getByRole('list', { name: 'Этапы заявки' }).getByRole('listitem')).toHaveCount(
+    9,
+  );
   const demo = page.getByRole('button', { name: 'Демо-режим' });
   await demo.focus();
   await page.keyboard.press('Enter');
