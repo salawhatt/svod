@@ -1,6 +1,6 @@
 <div class="progress">
   <div class="progress__header">
-    <h2 class="progress__heading">Обработка заявки</h2>
+    <h2 class="progress__heading">Подбор товаров</h2>
     <h2 class="progress__summary">{{ labels()[stage()] }}</h2>
     <span class="progress__count">{{ count() }}</span>
     <button
@@ -28,7 +28,7 @@
   @if (!expanded()) {
     <p class="progress__note">{{ note() }}</p>
   }
-  <ol class="steps" id="order-steps" [class.steps--open]="expanded()" role="list">
+  <ol class="steps steps--history" id="order-steps" [class.steps--open]="expanded()" role="list">
     @for (step of stages; track step) {
       <li
         class="steps__step"
@@ -53,6 +53,15 @@
         } @else if (stage() === 'partial' && step === 'ready') {
           <p class="steps__note">Обновим счёт на все {{ order().totalCount }} позиций.</p>
         }
+      </li>
+    }
+  </ol>
+  <h2 class="progress__upcoming" id="upcoming-heading">Ожидаемые этапы</h2>
+  <ol class="steps steps--upcoming" aria-labelledby="upcoming-heading" role="list">
+    @for (label of upcoming; track label) {
+      <li class="steps__step">
+        <span class="steps__marker" aria-hidden="true"></span>
+        {{ label }}
       </li>
     }
   </ol>

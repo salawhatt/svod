@@ -16,6 +16,13 @@ export class OrderProgress {
   protected readonly stage = computed(() => this.order().stage);
 
   protected readonly stages = scenarios;
+  protected readonly upcoming = [
+    'Счёт оплачен',
+    'Сборка заказа',
+    'Готов к отгрузке',
+    'В доставке',
+    'Получен',
+  ] as const;
   protected readonly current = computed(() => scenarios.indexOf(this.stage()));
   protected readonly expanded = linkedSignal<Scenario, boolean>({
     source: this.stage,
