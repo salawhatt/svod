@@ -127,6 +127,9 @@ test('смена этапа сбрасывает фильтр и обновля�
   await expect(invoice).toHaveCount(0);
 
   await selectScenario(page, 'Подбираем товары');
+  await expect(page.locator('[aria-current="step"] + li')).toHaveText(
+    'Счёт на часть товаров готов',
+  );
   await expect(items.getByRole('button', { name: 'Все' })).toHaveAttribute('aria-pressed', 'true');
   await expect(placeholders).toHaveCount(6);
   await expect(photos).toHaveCount(4);

@@ -38,7 +38,9 @@ export class OrderProgress {
     ...stageNames,
     matching: this.current() > 1 ? 'Начали подбор' : stageNames.matching,
     partial:
-      this.stage() === 'partial' ? `Подобрали ${this.count()} позиций` : 'Часть товаров подобрана',
+      this.stage() === 'partial'
+        ? `Подобрали ${this.count()} позиций`
+        : 'Счёт на часть товаров готов',
   }));
 
   protected readonly note = computed(() => stageNote(this.order()));
