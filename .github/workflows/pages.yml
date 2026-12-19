@@ -16,6 +16,8 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 12
+    env:
+      SITE_NAME: ${{ github.event.repository.name }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -28,9 +30,19 @@ jobs:
       - run: pnpm lint
       - run: pnpm run format:check
       - run: pnpm test --watch=false
-      - run: pnpm build --base-href "/${{ github.event.repository.name }}/"
+      - run: pnpm build --base-href "/$SITE_NAME/"
       - run: pnpm exec playwright install --with-deps chromium --only-shell
-      - run: pnpm e2e
+      - name: Test the production build at the Pages path
+        run: |
+          site_root=$(mktemp -d "$RUNNER_TEMP/pages.XXXXXX")
+          ln -s "$GITHUB_WORKSPACE/dist/svod/browser" "$site_root/$SITE_NAME"
+          python3 -m http.server 4201 --bind 127.0.0.1 --directory "$site_root" &
+          server_pid=$!
+          trap 'kill "$server_pid"' EXIT
+
+          export DEMO_URL="http://127.0.0.1:4201/$SITE_NAME/"
+          curl -fsS --retry 5 --retry-connrefused --retry-delay 1 --max-time 3 -o /dev/null "$DEMO_URL"
+          pnpm e2e
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: dist/svod/browser
