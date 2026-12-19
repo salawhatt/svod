@@ -81,6 +81,11 @@ app-order-items {
   font-weight: 600;
   padding: 12px 24px;
   margin-top: 22px;
+  @media (hover: hover) {
+    &:hover {
+      background: var(--accent-text);
+    }
+  }
 }
 @media (width < 960px) {
   .order {

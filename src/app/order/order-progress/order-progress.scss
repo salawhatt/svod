@@ -35,6 +35,9 @@
       height: 6px;
       border-radius: 3px;
       background: #e9eaf2;
+      @media (prefers-reduced-motion: no-preference) {
+        transition: background-color 180ms ease-out;
+      }
     }
 
     .progress__filled {
@@ -157,6 +160,13 @@
       color: var(--accent-text);
       font-size: 13.5px;
       font-weight: 550;
+
+      @media (hover: hover) {
+        &:hover {
+          text-decoration: underline;
+          text-underline-offset: 3px;
+        }
+      }
 
       &[aria-expanded='true'] app-icon {
         transform: rotate(180deg);

@@ -19,6 +19,12 @@
       background: #f7f7fc;
     }
   }
+  &:has(+ .choices:popover-open) {
+    background: #f7f7fc;
+    app-icon:last-child {
+      transform: rotate(180deg);
+    }
+  }
 }
 .choices {
   --menu-top: 68px;
@@ -35,6 +41,14 @@
   color: var(--ink);
   border: 1px solid var(--line);
   box-shadow: 0 12px 40px #1c1d3d1a;
+  @media (prefers-reduced-motion: no-preference) {
+    transition: opacity 120ms ease-out;
+    @starting-style {
+      &:popover-open {
+        opacity: 0;
+      }
+    }
+  }
   p {
     color: var(--muted);
     font-size: 13px;
@@ -57,6 +71,9 @@
   button[aria-pressed='true'] {
     color: var(--accent-text);
     background: #f1efff;
+  }
+  button:active {
+    background: #e9e6ff;
   }
 }
 @media (width < 700px) {

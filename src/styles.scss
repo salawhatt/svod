@@ -56,6 +56,17 @@ summary::-webkit-details-marker {
   outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
+@media (prefers-reduced-motion: no-preference) {
+  button,
+  a {
+    transition:
+      background-color 140ms ease,
+      color 140ms ease;
+  }
+  app-icon[name='chevron'] {
+    transition: transform 160ms ease-out;
+  }
+}
 .container {
   width: min(1248px, calc(100% - 2 * clamp(20px, 4vw, 60px)));
   margin-inline: auto;
