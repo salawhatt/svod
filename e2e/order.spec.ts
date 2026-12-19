@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
+import fixture from '../public/data/order.json';
 
 async function selectScenario(page: Page, name: string) {
   const header = page.locator('header');
@@ -133,6 +134,18 @@ for (const [url, filename] of [
     expect(actual.equals(expected)).toBe(true);
   });
 }
+
+test('изменение количества скрывает устаревший PDF, но сохраняет предложение', async ({ page }) => {
+  const data = structuredClone(fixture);
+  data.items.find((item) => item.id === 10)!.quantity = 5;
+  await page.route('**/data/order.json*', (route) => route.fulfill({ json: data }));
+  await page.goto('./?scenario=ready');
+  await expect(page.getByRole('heading', { name: 'Счёт требует обновления' })).toBeVisible();
+  await expect(page.locator('body')).toContainText('139 186 ₽');
+  await expect(page.locator('app-order-items').getByRole('listitem')).toHaveCount(10);
+  await expect(page.locator('a[download]')).toHaveCount(0);
+  await expect(page.locator('app-order-progress')).not.toContainText('скачайте');
+});
 
 test('при ошибке данных счёт недоступен, повторная загрузка восстанавливает заявку', async ({
   page,

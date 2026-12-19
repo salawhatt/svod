@@ -12,8 +12,8 @@ export function readScenario(search: string): Scenario {
   return scenarios.find((stage) => stage === value) ?? 'partial';
 }
 
-export function stageNote(stage: Scenario, order: Order): string {
-  switch (stage) {
+export function stageNote(order: Order): string {
+  switch (order.stage) {
     case 'received':
       return 'Проверяем заявку и скоро начнём подбор. Пока от вас ничего не требуется.';
     case 'matching':
@@ -25,6 +25,8 @@ export function stageNote(stage: Scenario, order: Order): string {
         : 'Продолжаем подбор оставшихся товаров. Пока от вас ничего не требуется.';
     }
     case 'ready':
-      return 'Проверьте предложение и скачайте обновлённый счёт. Он заменяет предыдущий.';
+      return order.invoice
+        ? 'Проверьте предложение и скачайте обновлённый счёт. Он заменяет предыдущий.'
+        : 'Все товары подобраны. Проверьте предложение и дождитесь обновления счёта.';
   }
 }

@@ -1,4 +1,5 @@
 <section class="summary" aria-label="Стоимость и счёт">
+  @let needsUpdate = !order().invoice && (order().stage === 'ready' || order().stage === 'partial');
   <h2 class="summary__header">
     <app-icon name="file" [size]="17" />
     @if (order().invoice; as invoice) {
@@ -6,6 +7,8 @@
       <span class="summary__payment">{{
         invoice.paymentStatus === 'paid' ? 'Оплачен' : 'Не оплачен'
       }}</span>
+    } @else if (needsUpdate) {
+      Счёт требует обновления
     } @else {
       Счёт ещё не выставлен
     }
@@ -16,7 +19,9 @@
     <p class="summary__amount summary__amount--empty">Стоимость уточняется</p>
   }
   <p class="summary__note">
-    @if (order().processedCount === order().totalCount) {
+    @if (needsUpdate) {
+      Данные заявки изменились. Скачать счёт можно будет после обновления.
+    } @else if (order().processedCount === order().totalCount) {
       За все {{ order().totalCount }} позиций. Счёт обновлён.
     } @else if (order().processedCount) {
       За {{ order().processedCount }} из {{ order().totalCount }} позиций. Итог может измениться.

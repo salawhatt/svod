@@ -1,4 +1,5 @@
-import { finalInvoice, firstOfferIds, lastOffer } from '../demo/order-data';
+import { firstOfferIds, lastOffer } from '../demo/order-data';
+import { selectInvoice } from './order-invoice';
 import {
   summarizeItems,
   type Order,
@@ -31,33 +32,28 @@ export function buildOrder(source: OrderSource, scenario: Scenario): Order {
       item.clientName === lastOffer.clientName &&
       item.unit === lastOffer.unit
     ) {
-      return {
-        ...lastOffer,
-        quantity: item.quantity,
-        lineTotalKopecks: lastOffer.unitPriceKopecks * item.quantity,
-      };
+      const lineTotalKopecks = lastOffer.unitPriceKopecks * item.quantity;
+      if (Number.isSafeInteger(source.totalKopecks + lineTotalKopecks)) {
+        return { ...lastOffer, quantity: item.quantity, lineTotalKopecks };
+      }
     }
     return item;
   });
 
-  let invoice: Order['invoice'] = null;
-  if (scenario === 'partial') {
-    const { number, filename } = source.invoice;
-    invoice = {
-      number,
-      filename,
-      paymentStatus: source.paymentStatus,
-      totalKopecks: source.totalKopecks,
-    };
-  } else if (scenario === 'ready') {
-    invoice = finalInvoice;
-  }
+  const summary = summarizeItems(items);
+  const stage =
+    scenario === 'ready' && summary.processedCount < summary.totalCount ? 'partial' : scenario;
+  const invoice =
+    stage === 'partial' || stage === 'ready'
+      ? selectInvoice(source, stage, summary.totalKopecks)
+      : null;
 
   return {
     number: source.number,
     payer: source.payer,
+    stage,
     items,
-    ...summarizeItems(items),
+    ...summary,
     invoice,
   };
 }

@@ -13,7 +13,7 @@ import { stageNames, stageNote } from '../stages';
 })
 export class OrderProgress {
   readonly order = input.required<Order>();
-  readonly stage = input.required<Scenario>();
+  protected readonly stage = computed(() => this.order().stage);
 
   protected readonly stages = scenarios;
   protected readonly current = computed(() => scenarios.indexOf(this.stage()));
@@ -34,5 +34,5 @@ export class OrderProgress {
       this.stage() === 'partial' ? `Подобрали ${this.count()} позиций` : 'Часть товаров подобрана',
   }));
 
-  protected readonly note = computed(() => stageNote(this.stage(), this.order()));
+  protected readonly note = computed(() => stageNote(this.order()));
 }

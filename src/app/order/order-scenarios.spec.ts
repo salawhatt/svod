@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import fixture from '../../../public/data/order.json';
 import { orderSchema } from './order.model';
 import { buildOrder } from './order-scenarios';
+import { stageNote } from './stages';
 
 describe('Демонстрационные сценарии', () => {
   const source = orderSchema.parse(fixture);
@@ -81,5 +82,46 @@ describe('Демонстрационные сценарии', () => {
     const paid = { ...source, paymentStatus: 'paid' as const };
     expect(buildOrder(paid, 'partial').invoice?.paymentStatus).toBe('paid');
     expect(buildOrder(paid, 'ready').invoice?.paymentStatus).toBe('unpaid');
+  });
+
+  it('оставляет пересчитанную сумму, но не предлагает PDF с другой суммой', () => {
+    const changed = structuredClone(source);
+    changed.items[9].quantity = 5;
+    const order = buildOrder(changed, 'ready');
+    expect(order.totalKopecks).toBe(13_918_600);
+    expect(order.invoice).toBeNull();
+    expect(stageNote(order)).not.toContain('скачайте');
+  });
+
+  it('не завершает подбор, если предложение относится к другой строке', () => {
+    const changed = structuredClone(source);
+    changed.items[9].id = 11;
+    changed.items[9].clientName = 'Муфта DN160';
+    const order = buildOrder(changed, 'ready');
+    expect(order).toMatchObject({ stage: 'partial', processedCount: 9, invoice: null });
+    expect(stageNote(order)).toContain('Муфта DN160');
+  });
+
+  it('не выдаёт документы на другой состав даже при одинаковом итоге', () => {
+    const changed = structuredClone(fixture);
+    const first = changed.items[0];
+    first.quantity = 16;
+    first.unitPriceKopecks = 101_900;
+    const parsed = orderSchema.parse(changed);
+    expect(buildOrder(parsed, 'partial').invoice).toBeNull();
+    expect(buildOrder(parsed, 'ready').invoice).toBeNull();
+  });
+
+  it('не выдаёт документы с другими реквизитами', () => {
+    const changed = structuredClone(source);
+    changed.payer.name = 'Другой плательщик';
+    expect(buildOrder(changed, 'partial').invoice).toBeNull();
+    expect(buildOrder(changed, 'ready').invoice).toBeNull();
+  });
+
+  it('не теряет счёт при перестановке строк', () => {
+    const reversed = { ...source, items: [...source.items].reverse() };
+    expect(buildOrder(reversed, 'partial').invoice?.number).toBe('DEMO-853933');
+    expect(buildOrder(reversed, 'ready').invoice?.number).toBe('DEMO-853933-2');
   });
 });

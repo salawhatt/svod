@@ -106,6 +106,7 @@ export interface Invoice {
 }
 
 export type Order = Pick<OrderSource, 'number' | 'payer' | 'items'> & {
+  stage: Scenario;
   totalCount: number;
   processedCount: number;
   totalKopecks: number | null;
