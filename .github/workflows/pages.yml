@@ -27,6 +27,13 @@ jobs:
           node-version: 24
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - run: pnpm install --frozen-lockfile
+      - name: Audit production dependencies
+        run: pnpm audit --prod
+      - name: Report development dependency advisories
+        run: |
+          if ! pnpm audit --dev; then
+            echo "::warning::Review the development dependency audit above."
+          fi
       - run: pnpm lint
       - run: pnpm run format:check
       - run: pnpm test --watch=false
@@ -48,6 +55,7 @@ jobs:
           path: dist/svod/browser
 
   deploy:
+    if: github.ref == 'refs/heads/main'
     needs: check
     runs-on: ubuntu-latest
     timeout-minutes: 8
