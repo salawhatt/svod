@@ -1,0 +1,24 @@
+@if (order(); as data) {
+  <article class="order">
+    <div class="order__intro">
+      <div class="order__heading">
+        <h1>Заявка №&nbsp;{{ data.number }}</h1>
+        <span class="order__stage" role="status">{{ stages[scenario()] }}</span>
+      </div>
+      <app-payer-details [payer]="data.payer" />
+    </div>
+    <div class="order__side" aria-live="polite">
+      <app-order-summary [order]="data" />
+      <app-order-progress [order]="data" [stage]="scenario()" />
+    </div>
+    <app-order-items [items]="data.items" [scenario]="scenario()" />
+  </article>
+} @else if (state().status === 'error') {
+  <section class="notice" role="alert">
+    <h1>Не удалось открыть заявку</h1>
+    <p>Проверьте подключение к интернету и попробуйте загрузить данные ещё раз.</p>
+    <button type="button" (click)="retry.next()">Повторить</button>
+  </section>
+} @else {
+  <p role="status" class="notice">Загружаем заявку…</p>
+}

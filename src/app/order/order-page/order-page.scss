@@ -1,0 +1,117 @@
+.order {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(322px, 30.45%, 380px);
+  grid-template-areas: 'intro side' 'items side';
+  grid-template-rows: auto 1fr;
+  gap: 15px clamp(24px, 3vw, 38px);
+  margin-top: 38px;
+  min-height: 650px;
+  &__intro {
+    grid-area: intro;
+  }
+  &__heading {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+  &__stage {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: #f0eeff;
+    color: var(--accent-text);
+    font-size: 13px;
+    font-weight: 570;
+    padding: 6px 12px;
+    border-radius: 20px;
+    &::before {
+      content: '';
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+  }
+  &__side {
+    grid-area: side;
+    display: grid;
+    align-self: start;
+    gap: 20px;
+    grid-template-areas: 'summary' 'progress';
+    @media (height >= 760px) {
+      position: sticky;
+      top: 24px;
+    }
+  }
+}
+h1 {
+  font-size: 36px;
+  font-weight: 700;
+  letter-spacing: -1.24px;
+  line-height: 44px;
+}
+app-order-summary {
+  grid-area: summary;
+}
+app-order-progress {
+  grid-area: progress;
+}
+app-order-items {
+  grid-area: items;
+  min-width: 0;
+}
+.notice {
+  margin: 100px auto;
+  max-width: 520px;
+  text-align: center;
+  color: var(--secondary);
+}
+.notice h1 {
+  color: var(--ink);
+  font-size: 26px;
+  letter-spacing: -0.4px;
+  margin-bottom: 8px;
+}
+.notice button {
+  background: var(--accent);
+  border-radius: 10px;
+  color: white;
+  font-weight: 600;
+  padding: 12px 24px;
+  margin-top: 22px;
+}
+@media (width < 960px) {
+  .order {
+    margin-top: 26px;
+    gap: 0;
+    min-height: auto;
+    grid-template-areas: 'intro' 'progress' 'summary' 'items';
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    &__side {
+      display: contents;
+    }
+    &__stage {
+      display: none;
+    }
+    &__heading {
+      margin-bottom: 0;
+    }
+  }
+  h1 {
+    font-size: 27px;
+    line-height: 35px;
+    letter-spacing: -0.85px;
+  }
+  app-order-progress {
+    margin-top: 7px;
+  }
+  app-order-summary {
+    margin-top: 20px;
+  }
+  app-order-items {
+    margin-top: 22px;
+  }
+}

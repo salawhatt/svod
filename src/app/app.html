@@ -1,0 +1,14 @@
+<header class="header">
+  <div class="container header__row">
+    <div class="brand"><img src="brand.svg" alt="" width="34" height="36" />Свод</div>
+    <span class="header__caption">Кабинет покупателя</span>
+    <app-demo-switcher [current]="scenario()" (selected)="selectScenario($event)" />
+  </div>
+</header>
+<main class="container">
+  <app-order-page [scenario]="scenario()" />
+</main>
+<footer class="container footer">
+  <span>Свод &nbsp; / &nbsp; Кабинет покупателя</span>
+  <span>Учебные данные. Счёт не предназначен для оплаты.</span>
+</footer>
