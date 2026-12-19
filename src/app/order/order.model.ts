@@ -1,4 +1,7 @@
-import { z } from 'zod';
+import * as z from 'zod';
+
+// Статический сайт запрещает динамическое создание кода через CSP.
+z.config({ jitless: true });
 
 export const scenarios = ['received', 'matching', 'partial', 'ready'] as const;
 export type Scenario = (typeof scenarios)[number];
