@@ -11,15 +11,13 @@
     "kpp": "000000000",
     "address": "Учебный адрес, дом 0",
     "email": "buyer@example.com",
-    "isFictional": true,
-    "note": "Вымышленные учебные реквизиты. Не для реальных платежей."
+    "isFictional": true
   },
   "invoice": {
     "number": "DEMO-853933",
     "filename": "invoice-demo.pdf",
     "url": "/materials/invoice-demo.pdf",
-    "isTraining": true,
-    "note": "Учебный счёт. Не для реальных платежей."
+    "isTraining": true
   },
   "items": [
     {
@@ -142,6 +140,5 @@
       "shippingEta": null,
       "status": "pending"
     }
-  ],
-  "processingNote": "Девять позиций подобраны, одна ожидает подбора. Статусы и их представление покупателю продумайте самостоятельно."
+  ]
 }

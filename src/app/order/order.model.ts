@@ -67,17 +67,14 @@ export const orderSchema = z
       address: text,
       email: z.email(),
       isFictional: z.literal(true),
-      note: text,
     }),
     invoice: z.object({
       number: text,
       filename: z.literal('invoice-demo.pdf'),
       url: z.literal('/materials/invoice-demo.pdf'),
       isTraining: z.literal(true),
-      note: text,
     }),
     items: z.array(itemSchema).nonempty(),
-    processingNote: text,
   })
   .refine((order) => new Set(order.items.map((row) => row.id)).size === order.items.length, {
     path: ['items'],
