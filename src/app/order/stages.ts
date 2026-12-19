@@ -21,7 +21,7 @@ export function stageNote(order: Order): string {
     case 'partial': {
       const pending = order.items.filter((item) => item.status === 'pending');
       return pending.length === 1
-        ? `Подбираем товар «${pending[0].clientName}». Пока от вас ничего не требуется.`
+        ? `Ещё ищем «${pending[0].clientName}». Пока от вас ничего не требуется.`
         : 'Продолжаем подбор оставшихся товаров. Пока от вас ничего не требуется.';
     }
     case 'ready':
