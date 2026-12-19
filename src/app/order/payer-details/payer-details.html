@@ -1,0 +1,25 @@
+<details class="payer">
+  <summary>
+    <app-icon name="building" [size]="20" />
+    <span class="payer__name">{{ payer().name }}</span>
+    <span class="payer__toggle">Реквизиты <app-icon name="chevron" [size]="16" /></span>
+  </summary>
+  <dl>
+    <div>
+      <dt>ИНН</dt>
+      <dd>{{ payer().inn }}</dd>
+    </div>
+    <div>
+      <dt>КПП</dt>
+      <dd>{{ payer().kpp }}</dd>
+    </div>
+    <div>
+      <dt>Адрес</dt>
+      <dd>{{ payer().address }}</dd>
+    </div>
+    <div>
+      <dt>Электронная почта</dt>
+      <dd>{{ payer().email }}</dd>
+    </div>
+  </dl>
+</details>
