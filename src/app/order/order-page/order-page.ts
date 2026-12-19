@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { Subject, catchError, map, of, startWith, switchMap } from 'rxjs';
+import { Subject, startWith, switchMap } from 'rxjs';
 import { OrderApi } from '../order-api';
 import { buildOrder } from '../order-scenarios';
 import { stageNames } from '../stages';
@@ -26,13 +26,7 @@ export class OrderPage {
   protected readonly state = toSignal(
     this.retry.pipe(
       startWith(undefined),
-      switchMap(() =>
-        this.api.load().pipe(
-          map((data) => ({ status: 'success', data }) as const),
-          catchError(() => of({ status: 'error' } as const)),
-          startWith({ status: 'loading' } as const),
-        ),
-      ),
+      switchMap(() => this.api.load().pipe(startWith({ status: 'loading' } as const))),
     ),
     { requireSync: true },
   );

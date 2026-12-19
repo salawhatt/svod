@@ -1,3 +1,4 @@
+@let current = state();
 @if (order(); as data) {
   <article class="order">
     <div class="order__intro">
@@ -13,10 +14,20 @@
     </div>
     <app-order-items [items]="data.items" [scenario]="data.stage" />
   </article>
-} @else if (state().status === 'error') {
+} @else if (current.status === 'error') {
   <section class="notice" role="alert">
     <h1>Не удалось открыть заявку</h1>
-    <p>Проверьте подключение к интернету и попробуйте загрузить данные ещё раз.</p>
+    @switch (current.reason) {
+      @case ('network') {
+        <p>Проверьте подключение к интернету и попробуйте ещё раз.</p>
+      }
+      @case ('invalid') {
+        <p>Не удалось проверить данные заявки. Попробуйте позже.</p>
+      }
+      @case ('unavailable') {
+        <p>Заявка сейчас недоступна. Попробуйте позже.</p>
+      }
+    }
     <button type="button" (click)="retry.next()">Повторить</button>
   </section>
 } @else {

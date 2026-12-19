@@ -154,8 +154,30 @@ test('при ошибке данных счёт недоступен, повто
   await page.goto('./');
   const retry = page.getByRole('button', { name: 'Повторить' });
   await expect(retry).toBeVisible();
+  await expect(page.getByRole('alert')).toContainText('Не удалось проверить данные заявки');
   await expect(page.locator('a[download]')).toHaveCount(0);
   await retry.click();
   await expect(page.getByRole('link', { name: 'Скачать счёт' })).toBeVisible();
   await expect(retry).toHaveCount(0);
+});
+
+test('сбой сети и отказ сервера дают разные подсказки и допускают повторный запрос', async ({
+  page,
+}) => {
+  let requests = 0;
+  await page.route(
+    '**/data/order.json*',
+    (route) =>
+      ++requests === 1 ? route.abort('internetdisconnected') : route.fulfill({ status: 503 }),
+    { times: 2 },
+  );
+  await page.goto('./');
+  const alert = page.getByRole('alert');
+  const retry = page.getByRole('button', { name: 'Повторить' });
+  await expect(alert).toContainText('Проверьте подключение');
+  await retry.click();
+  await expect(alert).toContainText('Заявка сейчас недоступна');
+  await expect(page.locator('a[download]')).toHaveCount(0);
+  await retry.click();
+  await expect(page.getByRole('link', { name: 'Скачать счёт' })).toBeVisible();
 });
