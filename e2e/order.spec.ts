@@ -1,0 +1,83 @@
+import { readFile } from 'node:fs/promises';
+import { expect, test, type Page } from '@playwright/test';
+
+async function selectScenario(page: Page, name: string) {
+  const header = page.locator('header');
+  await header.getByRole('button', { name: 'Демо-режим' }).click();
+  await header.getByRole('button', { name }).click();
+}
+
+test('заявка открывается с девятью предложениями и реквизитами плательщика', async ({ page }) => {
+  await page.goto('./');
+  await expect(page.getByRole('heading', { name: /Заявка.*853933/ })).toBeVisible();
+  await expect(page.locator('body')).toContainText('131 786 ₽');
+  const rows = page.locator('app-order-items').getByRole('listitem');
+  await expect(rows).toHaveCount(10);
+  await expect(rows.filter({ hasText: 'В заявке:' })).toHaveCount(9);
+  const pending = rows.filter({ hasText: 'Тройник DN160/110' });
+  await expect(pending).toContainText('В счёт не входит');
+  await expect(pending).not.toContainText('₽');
+
+  await page.locator('summary').filter({ hasText: 'Реквизиты' }).click();
+  const details = page.locator('details[open]').filter({ hasText: 'Реквизиты' });
+  await expect(details).toContainText('0000000000');
+  await expect(details).toContainText('Учебный адрес, дом 0');
+  await expect(details).toContainText('buyer@example.com');
+});
+
+test('смена этапа сбрасывает фильтр и обновляет сумму и доступность счёта', async ({ page }) => {
+  await page.goto('./');
+  const items = page.locator('app-order-items');
+  const rows = items.getByRole('listitem');
+  const invoice = page.getByRole('link', { name: 'Скачать счёт' });
+  await items.getByRole('button', { name: 'Подобрано' }).click();
+  await expect(rows).toHaveCount(9);
+  await items.getByRole('button', { name: 'В подборе' }).click();
+  await expect(rows).toHaveCount(1);
+
+  await selectScenario(page, 'Заявка получена');
+  await expect(items.getByRole('button', { name: 'Все' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(rows).toHaveCount(10);
+  await expect(items.getByRole('button', { name: 'Подобрано' })).toBeDisabled();
+  await expect(invoice).toHaveCount(0);
+
+  await selectScenario(page, 'Подбираем товары');
+  await expect(rows.filter({ hasText: 'В заявке:' })).toHaveCount(4);
+  await expect(page.locator('body')).toContainText('54 734 ₽');
+  await expect(invoice).toHaveCount(0);
+
+  await selectScenario(page, 'Частично готова');
+  await expect(invoice).toBeVisible();
+  await selectScenario(page, 'Предложение готово');
+  await expect(rows.filter({ hasText: 'В заявке:' })).toHaveCount(10);
+  await expect(page.locator('body')).toContainText('137 706 ₽');
+  await expect(items.getByRole('button', { name: 'В подборе' })).toBeDisabled();
+});
+
+for (const [url, filename] of [
+  ['./', 'invoice-demo.pdf'],
+  ['./?scenario=ready', 'invoice-final.pdf'],
+]) {
+  test(`скачанный счёт соответствует ${filename}`, async ({ page }) => {
+    await page.goto(url);
+    const pendingDownload = page.waitForEvent('download');
+    await page.getByRole('link', { name: 'Скачать счёт' }).click();
+    const download = await pendingDownload;
+    const actual = await readFile(await download.path());
+    const expected = await readFile(`public/materials/${filename}`);
+    expect(actual.equals(expected)).toBe(true);
+  });
+}
+
+test('при ошибке данных счёт недоступен, повторная загрузка восстанавливает заявку', async ({
+  page,
+}) => {
+  await page.route('**/data/order.json*', (route) => route.fulfill({ json: {} }), { times: 1 });
+  await page.goto('./');
+  const retry = page.getByRole('button', { name: 'Повторить' });
+  await expect(retry).toBeVisible();
+  await expect(page.locator('a[download]')).toHaveCount(0);
+  await retry.click();
+  await expect(page.getByRole('link', { name: 'Скачать счёт' })).toBeVisible();
+  await expect(retry).toHaveCount(0);
+});
