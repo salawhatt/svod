@@ -1,0 +1,58 @@
+<div class="progress">
+  <div class="progress__header">
+    <h2 class="progress__heading">Обработка заявки</h2>
+    <h2 class="progress__summary">{{ labels()[stage()] }}</h2>
+    <span class="progress__count">{{ count() }}</span>
+    <button
+      type="button"
+      class="progress__toggle"
+      aria-controls="order-steps"
+      [attr.aria-expanded]="expanded()"
+      (click)="expanded.set(!expanded())"
+    >
+      Этапы <app-icon name="chevron" [size]="15" />
+    </button>
+  </div>
+  <div
+    class="progress__bar"
+    role="progressbar"
+    aria-label="Подобрано позиций"
+    [attr.aria-valuenow]="order().processedCount"
+    [attr.aria-valuemax]="order().totalCount"
+    [attr.aria-valuetext]="count()"
+  >
+    @for (item of order().items; track item.id) {
+      <span [class.progress__filled]="$index < order().processedCount"></span>
+    }
+  </div>
+  @if (!expanded()) {
+    <p class="progress__note">
+      @if (stage() === 'partial') {
+        Когда найдём тройник, обновим счёт. Пока от вас ничего не требуется.
+      } @else {
+        {{ notes[stage()] }}
+      }
+    </p>
+  }
+  <ol class="steps" id="order-steps" [class.steps--open]="expanded()" role="list">
+    @for (step of stages; track step) {
+      <li
+        class="steps__step"
+        [class.steps__step--past]="$index < current()"
+        [attr.aria-current]="step === stage() ? 'step' : null"
+      >
+        <span class="steps__marker">
+          @if ($index < current()) {
+            <app-icon name="check" [size]="14" />
+          }
+        </span>
+        {{ labels()[step] }}
+        @if (step === stage()) {
+          <p class="steps__note">{{ notes[step] }}</p>
+        } @else if (stage() === 'partial' && step === 'ready') {
+          <p class="steps__note">Обновим счёт на все {{ order().totalCount }} позиций.</p>
+        }
+      </li>
+    }
+  </ol>
+</div>
