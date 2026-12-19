@@ -56,6 +56,11 @@ describe('Демонстрационные сценарии', () => {
     const order = buildOrder(data, 'partial');
 
     expect(order).toMatchObject({ stage, processedCount: count, totalCount: 12, invoice: null });
+    if (count < 12) {
+      expect(stageNote(order)).toBe('Продолжаем подбор. Пока от вас ничего не требуется.');
+    } else {
+      expect(stageNote(order)).toContain('Все товары подобраны');
+    }
   });
 
   it('завершает подбор, если первые предложения покрывают всю заявку', () => {
@@ -124,7 +129,7 @@ describe('Демонстрационные сценарии', () => {
     changed.items[9].clientName = 'Муфта DN160';
     const order = buildOrder(changed, 'ready');
     expect(order).toMatchObject({ stage: 'partial', processedCount: 9, invoice: null });
-    expect(stageNote(order)).toContain('Муфта DN160');
+    expect(stageNote(order)).not.toContain('Муфта DN160');
   });
 
   it('не выдаёт документы на другой состав даже при одинаковом итоге', () => {

@@ -21,6 +21,9 @@ test('заявка открывается с девятью предложени
   await expect(pending.locator('img')).toHaveAttribute('src', 'products/awaiting.svg');
   await expect(pending).toContainText('В счёт не входит');
   await expect(pending).not.toContainText('₽');
+  const progress = page.locator('app-order-progress');
+  await expect(progress).toContainText('Продолжаем подбор. Пока от вас ничего не требуется.');
+  await expect(progress).not.toContainText('Тройник');
 
   await page.locator('summary').filter({ hasText: 'Реквизиты' }).click();
   const details = page.locator('details[open]').filter({ hasText: 'Реквизиты' });
@@ -102,7 +105,7 @@ test('смена этапа сбрасывает фильтр и обновля�
   await expect(page.locator('body')).toContainText('54 734 ₽');
   await expect(invoice).toHaveCount(0);
 
-  await selectScenario(page, 'Частично готова');
+  await selectScenario(page, 'Предложение частично готово');
   await expect(placeholders).toHaveCount(1);
   await expect(photos).toHaveCount(9);
   await expect(invoice).toBeVisible();
@@ -114,7 +117,7 @@ test('смена этапа сбрасывает фильтр и обновля�
   await expect(items.getByRole('heading', { name: /Все 10/ })).toBeVisible();
   await expect(items.getByRole('button')).toHaveCount(0);
 
-  await selectScenario(page, 'Частично готова');
+  await selectScenario(page, 'Предложение частично готово');
   await items.getByRole('button', { name: 'В подборе' }).click();
   await expect(rows).toHaveCount(1);
   await items.getByRole('button', { name: 'Подобрано' }).click();
