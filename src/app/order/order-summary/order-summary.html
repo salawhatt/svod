@@ -1,0 +1,38 @@
+<section class="summary" aria-label="Стоимость и счёт">
+  <h2 class="summary__header">
+    <app-icon name="file" [size]="17" />
+    @if (order().invoice; as invoice) {
+      Счёт {{ invoice.number }}
+      <span class="summary__payment">{{
+        order().paymentStatus === 'paid' ? 'Оплачен' : 'Не оплачен'
+      }}</span>
+    } @else {
+      Счёт ещё не выставлен
+    }
+  </h2>
+  @if (order().totalKopecks; as amount) {
+    <p class="summary__amount">{{ amount | price }}</p>
+  } @else {
+    <p class="summary__amount summary__amount--empty">Стоимость уточняется</p>
+  }
+  <p class="summary__note">
+    @if (order().processedCount === order().totalCount) {
+      За все {{ order().totalCount }} позиций. Счёт обновлён.
+    } @else if (order().processedCount) {
+      За {{ order().processedCount }} {{ order().processedCount === 4 ? 'позиции' : 'позиций' }}.
+      Итог может измениться.
+    } @else {
+      Покажем сумму, когда подберём товары.
+    }
+  </p>
+  @if (order().invoice; as invoice) {
+    <a
+      class="summary__download"
+      [href]="'materials/' + invoice.filename"
+      [download]="invoice.filename"
+    >
+      <app-icon name="download" [size]="20" /> Скачать счёт <span>PDF</span>
+    </a>
+    <p class="summary__warning">Демо-счёт. Не для оплаты.</p>
+  }
+</section>

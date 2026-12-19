@@ -1,0 +1,131 @@
+.summary {
+  color: white;
+  background: linear-gradient(125deg, #232043 0%, #322c6d 62%, #5040c7 100%);
+  border-radius: 17px;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 25px 25px 18px;
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: url('./waves.svg') no-repeat top right;
+    pointer-events: none;
+  }
+  &__header {
+    display: flex;
+    align-items: center;
+    font-size: 14px;
+    letter-spacing: -0.15px;
+    font-weight: 540;
+    gap: 6px;
+    color: #dad9ff;
+    line-height: 20px;
+  }
+  &__payment {
+    margin-left: auto;
+    color: white;
+    white-space: nowrap;
+    font-weight: 560;
+  }
+  &__amount {
+    font-size: 41px;
+    letter-spacing: -1px;
+    line-height: 50px;
+    font-weight: 690;
+    margin-top: 12px;
+  }
+  &__amount--empty {
+    font-size: 25px;
+    line-height: 1.25;
+    margin-block: 16px 10px;
+  }
+  &__note {
+    font-size: 14.5px;
+    line-height: 21px;
+    font-weight: 440;
+    letter-spacing: -0.2px;
+    margin-top: 4px;
+    color: #ebeafe;
+  }
+  &__download {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background: white;
+    color: var(--accent-text);
+    border-radius: 10px;
+    text-decoration: none;
+    min-height: 48px;
+    margin-top: 21px;
+    font-size: 15px;
+    font-weight: 620;
+    letter-spacing: -0.15px;
+    span {
+      font-size: 13px;
+      font-weight: 570;
+      line-height: 16px;
+      padding-left: 13px;
+      border-left: 1px solid #d3cdfb;
+      margin-left: 4px;
+    }
+    &:hover {
+      background: #f0eeff;
+    }
+    &:active {
+      background: #e5e2ff;
+    }
+    &:focus-visible {
+      outline-color: white;
+    }
+  }
+  &__warning {
+    text-align: center;
+    font-size: 13px;
+    color: #dad9ff;
+    margin-top: 15px;
+    line-height: 18px;
+  }
+}
+@media (width < 700px), (min-width: 960px) and (max-width: 1150px) {
+  .summary {
+    padding: 19px 19px 13px;
+    &__header {
+      font-size: 13px;
+    }
+    &__amount {
+      font-size: 35px;
+      line-height: 42px;
+      margin-top: 8px;
+    }
+    &__amount--empty {
+      font-size: 22px;
+      line-height: 1.25;
+    }
+    &__note {
+      font-size: 13.5px;
+      margin-top: 2px;
+      line-height: 20px;
+    }
+    &__download {
+      margin-top: 13px;
+      min-height: 45px;
+    }
+    &__warning {
+      font-size: 12.5px;
+      margin-top: 10px;
+    }
+  }
+}
+@media (width < 360px) {
+  .summary {
+    padding-inline: 13px;
+  }
+  .summary__header {
+    font-size: 12px;
+    gap: 4px;
+  }
+}
