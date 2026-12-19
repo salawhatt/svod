@@ -1,4 +1,67 @@
-body {
+@use '@fontsource-variable/inter/index.css';
+
+:root {
+  --ink: #181b30;
+  --muted: #656b80;
+  --secondary: #51596e;
+  --line: #e4e6f0;
+  --accent: #5746e8;
+  --accent-text: #4d3dce;
+  font:
+    16px/1.45 'Inter Variable',
+    system-ui,
+    sans-serif;
+  color: var(--ink);
+  background: white;
+  -webkit-text-size-adjust: 100%;
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+body,
+h1,
+h2,
+h3,
+p,
+ul,
+li,
+ol,
+dl,
+dd,
+dt {
   margin: 0;
-  font-family: system-ui, sans-serif;
+  padding: 0;
+}
+button,
+summary {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  letter-spacing: inherit;
+}
+button {
+  background: none;
+  border: 0;
+  padding: 0;
+}
+summary {
+  list-style: none;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.container {
+  width: min(1248px, calc(100% - 2 * clamp(20px, 4vw, 60px)));
+  margin-inline: auto;
+}
+@media (width < 365px) {
+  .container {
+    width: calc(100% - 28px);
+  }
 }

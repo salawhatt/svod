@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 38">
+  <linearGradient id="top" x1="0%" y1="0%" x2="60%" y2="100%"><stop stop-color="#9285ff"/><stop offset="1" stop-color="#5643ed"/></linearGradient>
+  <path fill="#4333C4" d="M1 22.8 17.9 32.5 35 22.8V28L18 37 1 28Z"/>
+  <path fill="#6857F6" d="M1 14.4 18 24l17-9.6V20L18 29.5 1 20Z"/>
+  <path fill="url(#top)" d="M1 11.6 18 2l17 9.6-17 9.6z"/>
+  <path fill="#fff" opacity=".94" d="m9.3 6.9 3.2-1.8 17 9.6-3.3 1.8Z"/>
+</svg>
