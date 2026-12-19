@@ -1,0 +1,20 @@
+<button class="toggle" type="button" popovertarget="demo" #toggle>
+  <app-icon name="sliders" [size]="16" />
+  Демо-режим
+  <app-icon name="chevron" [size]="16" />
+</button>
+<div class="choices" id="demo" popover #panel role="group" aria-label="Этап обработки заявки">
+  <p>Этап обработки заявки</p>
+  @for (stage of stages; track stage) {
+    <button
+      type="button"
+      [attr.aria-pressed]="current() === stage"
+      (click)="selected.emit(stage); panel.hidePopover(); toggle.focus()"
+    >
+      {{ labels[stage] }}
+      @if (current() === stage) {
+        <app-icon name="check" />
+      }
+    </button>
+  }
+</div>
