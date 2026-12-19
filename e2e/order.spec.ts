@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 import fixture from '../public/data/order.json';
@@ -120,9 +121,14 @@ test('смена этапа сбрасывает фильтр и обновля�
   await expect(rows).toHaveCount(9);
 });
 
-for (const [url, filename] of [
-  ['./', 'invoice-demo.pdf'],
-  ['./?scenario=ready', 'invoice-final.pdf'],
+// Контрольные суммы проверенных счетов. Случайная замена файла в public должна сломать тест.
+for (const [url, filename, digest] of [
+  ['./', 'invoice-demo.pdf', 'a359dce3f50e8ac96a4056d4bc1d837fc878735fe49a84e9b93747944e87de14'],
+  [
+    './?scenario=ready',
+    'invoice-final.pdf',
+    '93c976be980c0fea821db80cf3e8fe0739430b013e5021fbf2911395a91529c6',
+  ],
 ]) {
   test(`скачанный счёт соответствует ${filename}`, async ({ page }) => {
     await page.goto(url);
@@ -130,8 +136,8 @@ for (const [url, filename] of [
     await page.getByRole('link', { name: 'Скачать счёт' }).click();
     const download = await pendingDownload;
     const actual = await readFile(await download.path());
-    const expected = await readFile(`public/materials/${filename}`);
-    expect(actual.equals(expected)).toBe(true);
+    expect(download.suggestedFilename()).toBe(filename);
+    expect(createHash('sha256').update(actual).digest('hex')).toBe(digest);
   });
 }
 
