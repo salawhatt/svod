@@ -4,7 +4,7 @@
     @if (order().invoice; as invoice) {
       Счёт {{ invoice.number }}
       <span class="summary__payment">{{
-        order().paymentStatus === 'paid' ? 'Оплачен' : 'Не оплачен'
+        invoice.paymentStatus === 'paid' ? 'Оплачен' : 'Не оплачен'
       }}</span>
     } @else {
       Счёт ещё не выставлен

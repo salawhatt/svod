@@ -13,7 +13,6 @@ describe('Демонстрационные сценарии', () => {
       processedCount: 0,
       totalKopecks: null,
       invoice: null,
-      paymentStatus: null,
     });
     for (const item of order.items) {
       expect(item).toMatchObject({
@@ -35,7 +34,6 @@ describe('Демонстрационные сценарии', () => {
       processedCount: 4,
       totalKopecks: 5_473_400,
       invoice: null,
-      paymentStatus: null,
     });
   });
 
@@ -44,10 +42,14 @@ describe('Демонстрационные сценарии', () => {
     expect(order).toMatchObject({
       processedCount: 9,
       totalKopecks: 13_178_600,
-      paymentStatus: 'unpaid',
       items: fixture.items,
     });
-    expect(order.invoice).toEqual({ number: 'DEMO-853933', filename: 'invoice-demo.pdf' });
+    expect(order.invoice).toEqual({
+      number: 'DEMO-853933',
+      filename: 'invoice-demo.pdf',
+      paymentStatus: 'unpaid',
+      totalKopecks: 13_178_600,
+    });
   });
 
   it('заменяет счёт после подбора тройника, сохраняя исходные данные', () => {
@@ -62,9 +64,19 @@ describe('Демонстрационные сценарии', () => {
     expect(order).toMatchObject({
       processedCount: 10,
       totalKopecks: 13_770_600,
-      paymentStatus: 'unpaid',
-      invoice: { number: 'DEMO-853933-2', filename: 'invoice-final.pdf' },
+      invoice: {
+        number: 'DEMO-853933-2',
+        filename: 'invoice-final.pdf',
+        paymentStatus: 'unpaid',
+        totalKopecks: 13_770_600,
+      },
     });
     expect(source).toEqual(fixture);
+  });
+
+  it('оплата первого счёта не переносится на его замену', () => {
+    const paid = { ...source, paymentStatus: 'paid' as const };
+    expect(buildOrder(paid, 'partial').invoice?.paymentStatus).toBe('paid');
+    expect(buildOrder(paid, 'ready').invoice?.paymentStatus).toBe('unpaid');
   });
 });

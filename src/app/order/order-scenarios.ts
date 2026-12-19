@@ -46,9 +46,19 @@ export function buildOrder(source: OrderSource, scenario: Scenario): Order {
   let invoice: Order['invoice'] = null;
   if (scenario === 'partial') {
     const { number, filename } = source.invoice;
-    invoice = { number, filename };
+    invoice = {
+      number,
+      filename,
+      paymentStatus: source.paymentStatus,
+      totalKopecks: source.totalKopecks,
+    };
   } else if (scenario === 'ready') {
-    invoice = { number: `${source.invoice.number}-2`, filename: 'invoice-final.pdf' };
+    invoice = {
+      number: `${source.invoice.number}-2`,
+      filename: 'invoice-final.pdf',
+      paymentStatus: 'unpaid',
+      totalKopecks: 13_770_600,
+    };
   }
 
   return {
@@ -57,6 +67,5 @@ export function buildOrder(source: OrderSource, scenario: Scenario): Order {
     items,
     ...summarizeItems(items),
     invoice,
-    paymentStatus: invoice ? source.paymentStatus : null,
   };
 }

@@ -98,13 +98,16 @@ export const orderSchema = z
 
 export type OrderSource = z.infer<typeof orderSchema>;
 
+export interface Invoice {
+  number: string;
+  filename: 'invoice-demo.pdf' | 'invoice-final.pdf';
+  paymentStatus: OrderSource['paymentStatus'];
+  totalKopecks: number;
+}
+
 export type Order = Pick<OrderSource, 'number' | 'payer' | 'items'> & {
   totalCount: number;
   processedCount: number;
   totalKopecks: number | null;
-  paymentStatus: OrderSource['paymentStatus'] | null;
-  invoice: {
-    number: string;
-    filename: 'invoice-demo.pdf' | 'invoice-final.pdf';
-  } | null;
+  invoice: Invoice | null;
 };
