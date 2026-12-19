@@ -29,11 +29,6 @@
     letter-spacing: -0.18px;
     color: var(--secondary);
 
-    &:disabled {
-      cursor: default;
-      color: var(--muted);
-    }
-
     &:hover:enabled,
     &[aria-pressed='true'] {
       color: var(--accent-text);
@@ -252,4 +247,16 @@
 .filters__heading {
   justify-content: flex-start;
   color: var(--ink);
+}
+
+.items--received .product {
+  grid-template-areas: 'image name total';
+  grid-template-columns: clamp(40px, 10cqi, 48px) minmax(0, 1fr) max-content;
+  align-items: center;
+  padding-block: 16px;
+
+  &__image {
+    align-self: center;
+    margin-top: 0;
+  }
 }

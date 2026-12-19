@@ -1,4 +1,4 @@
-@if (scenario() === 'ready') {
+@if (!filters().length) {
   <h2 class="filters filters__heading">
     Все <span class="filters__count">{{ items().length }}</span>
     <span class="visually-hidden">позиций заявки</span>
@@ -11,7 +11,6 @@
         class="filters__button"
         type="button"
         [attr.aria-pressed]="filter() === option.key"
-        [disabled]="!option.count"
         (click)="filter.set(option.key)"
       >
         {{ option.label }}
@@ -20,7 +19,7 @@
     }
   </div>
 }
-<ul class="items" role="list">
+<ul class="items" [class.items--received]="scenario() === 'received'" role="list">
   @for (item of visibleItems(); track item.id) {
     <li class="product" [class.product--pending]="item.status === 'pending'">
       @if (item.status === 'matched') {
@@ -56,17 +55,15 @@
         <img class="product__image" src="products/awaiting.svg" alt="" width="72" height="72" />
         <h3 class="product__name">{{ item.clientName }}</h3>
         <p class="product__quantity">{{ item.quantity }}&nbsp;{{ item.unit }}</p>
-        <p class="product__status">
-          @if (scenario() === 'received') {
-            Подбор ещё не начался.
-          } @else {
+        @if (scenario() !== 'received') {
+          <p class="product__status">
             <span>Подбираем товар<span class="product__detail"> у поставщиков</span>.</span>
-          }
-          @if (scenario() === 'partial') {
-            <span>В счёт не входит.</span>
-          }
-        </p>
-        <p class="product__delivery">Цену и срок отгрузки сообщим позже.</p>
+            @if (scenario() === 'partial') {
+              <span>В счёт не входит.</span>
+            }
+          </p>
+          <p class="product__delivery">Цену и срок отгрузки сообщим позже.</p>
+        }
       }
     </li>
   }

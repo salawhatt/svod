@@ -21,7 +21,7 @@
     } @else if (order().processedCount) {
       За {{ order().processedCount }} из {{ order().totalCount }} позиций. Итог может измениться.
     } @else {
-      Покажем сумму, когда подберём товары.
+      После подбора покажем цены и сроки отгрузки.
     }
   </p>
   @if (order().invoice; as invoice) {

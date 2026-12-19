@@ -58,13 +58,18 @@ test('смена этапа сбрасывает фильтр и обновля�
   await expect(rows).toHaveCount(1);
 
   await selectScenario(page, 'Заявка получена');
-  await expect(items.getByRole('button', { name: 'Все' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(items.getByRole('heading', { name: /Все 10/ })).toBeVisible();
+  await expect(items.getByRole('button')).toHaveCount(0);
   await expect(rows).toHaveCount(10);
   await expect(placeholders).toHaveCount(10);
-  await expect(items.getByRole('button', { name: 'Подобрано' })).toBeDisabled();
+  await expect(rows.getByRole('heading')).toHaveCount(10);
+  await expect(rows.filter({ hasText: /\d+\s*шт\./ })).toHaveCount(10);
+  await expect(items).not.toContainText(/Подбор ещё не начался|срок отгрузки|₽/);
+  await expect(page.getByText('После подбора покажем цены и сроки отгрузки.')).toBeVisible();
   await expect(invoice).toHaveCount(0);
 
   await selectScenario(page, 'Подбираем товары');
+  await expect(items.getByRole('button', { name: 'Все' })).toHaveAttribute('aria-pressed', 'true');
   await expect(placeholders).toHaveCount(6);
   await expect(photos).toHaveCount(4);
   await expect(rows.filter({ hasText: 'В заявке:' })).toHaveCount(4);

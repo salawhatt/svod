@@ -32,13 +32,13 @@ export class OrderItems {
 
   protected readonly filters = computed(() => {
     const { all, pending, matched } = this.groups();
+    if (!pending.length || !matched.length) {
+      return [];
+    }
+
     return [
       { key: 'all', label: 'Все', count: all.length },
-      {
-        key: 'pending',
-        label: this.scenario() === 'received' ? 'В очереди' : 'В подборе',
-        count: pending.length,
-      },
+      { key: 'pending', label: 'В подборе', count: pending.length },
       { key: 'matched', label: 'Подобрано', count: matched.length },
     ] as const;
   });
