@@ -45,6 +45,30 @@ test('этапы доступны с клавиатуры, в том числе 
   await expect(demo).toBeFocused();
 });
 
+test('в низком окне можно прокрутить меню и выбрать последний этап', async ({ page, isMobile }) => {
+  await page.setViewportSize(isMobile ? { width: 568, height: 220 } : { width: 932, height: 260 });
+  await page.goto('./?scenario=received');
+  const toggle = page.getByRole('button', { name: 'Демо-режим' });
+  const menu = page.getByRole('group', { name: 'Этап обработки заявки' });
+  const last = menu.getByRole('button', { name: 'Предложение готово' });
+  if (isMobile) {
+    await toggle.tap();
+  } else {
+    await toggle.click();
+  }
+  await expect(menu).toBeInViewport({ ratio: 1 });
+  await last.scrollIntoViewIfNeeded();
+  await expect(last).toBeInViewport({ ratio: 1 });
+  if (isMobile) {
+    await last.tap();
+  } else {
+    await last.click();
+  }
+  await expect(menu).toBeHidden();
+  await expect(page).toHaveURL(/scenario=ready/);
+  await expect(page.getByRole('link', { name: 'Скачать счёт' })).toBeVisible();
+});
+
 test('смена этапа сбрасывает фильтр и обновляет сумму и доступность счёта', async ({ page }) => {
   await page.goto('./');
   const items = page.locator('app-order-items');

@@ -73,8 +73,10 @@
       border-left: 1px solid #d3cdfb;
       margin-left: 4px;
     }
-    &:hover {
-      background: #f0eeff;
+    @media (hover: hover) {
+      &:hover {
+        background: #f0eeff;
+      }
     }
     &:active {
       background: #e5e2ff;

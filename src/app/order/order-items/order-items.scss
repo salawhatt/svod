@@ -29,7 +29,6 @@
     letter-spacing: -0.18px;
     color: var(--secondary);
 
-    &:hover:enabled,
     &[aria-pressed='true'] {
       color: var(--accent-text);
     }
@@ -41,6 +40,12 @@
       height: 3px;
       background: var(--accent);
       border-radius: 2px;
+    }
+  }
+
+  @media (hover: hover) {
+    &__button:hover {
+      color: var(--accent-text);
     }
   }
 

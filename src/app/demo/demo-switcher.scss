@@ -14,14 +14,20 @@
   app-icon {
     color: var(--secondary);
   }
-  &:hover {
-    background: #f7f7fc;
+  @media (hover: hover) {
+    &:hover {
+      background: #f7f7fc;
+    }
   }
 }
 .choices {
+  --menu-top: 68px;
   position: fixed;
-  inset: 68px max(calc((100vw - 1248px) / 2), clamp(20px, 4vw, 60px)) auto auto;
+  inset: var(--menu-top) max(calc((100vw - 1248px) / 2), clamp(20px, 4vw, 60px)) auto auto;
   width: min(278px, calc(100vw - 32px));
+  max-height: calc(100dvh - var(--menu-top) - 8px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   margin: 0;
   padding: 7px;
   border-radius: 14px;
@@ -43,8 +49,10 @@
     padding-inline: 12px;
     border-radius: 8px;
   }
-  button:hover {
-    background: #f6f7fc;
+  @media (hover: hover) {
+    button:hover {
+      background: #f6f7fc;
+    }
   }
   button[aria-pressed='true'] {
     color: var(--accent-text);
@@ -56,12 +64,12 @@
     font-size: 13px;
   }
   .toggle {
-    min-height: 36px;
+    min-height: 44px;
     gap: 8px;
     padding-inline: 11px;
   }
   .choices {
-    top: 57px;
+    --menu-top: 57px;
     right: 16px;
   }
 }

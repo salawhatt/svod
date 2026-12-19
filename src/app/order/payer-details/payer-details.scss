@@ -24,9 +24,11 @@ summary {
 .payer[open] .payer__toggle app-icon {
   transform: rotate(180deg);
 }
-summary:hover .payer__toggle {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+@media (hover: hover) {
+  summary:hover .payer__toggle {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 }
 dl {
   display: flex;
@@ -47,6 +49,7 @@ dd {
 @media (width < 700px) {
   summary {
     width: 100%;
+    min-height: 44px;
     font-size: 13.5px;
     letter-spacing: -0.25px;
     gap: 6px;
