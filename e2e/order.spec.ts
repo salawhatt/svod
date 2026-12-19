@@ -70,7 +70,14 @@ test('смена этапа сбрасывает фильтр и обновля�
   await selectScenario(page, 'Предложение готово');
   await expect(rows.filter({ hasText: 'В заявке:' })).toHaveCount(10);
   await expect(page.locator('body')).toContainText('137 706 ₽');
-  await expect(items.getByRole('button', { name: 'В подборе' })).toBeDisabled();
+  await expect(items.getByRole('heading', { name: /Все 10/ })).toBeVisible();
+  await expect(items.getByRole('button')).toHaveCount(0);
+
+  await selectScenario(page, 'Частично готова');
+  await items.getByRole('button', { name: 'В подборе' }).click();
+  await expect(rows).toHaveCount(1);
+  await items.getByRole('button', { name: 'Подобрано' }).click();
+  await expect(rows).toHaveCount(9);
 });
 
 for (const [url, filename] of [

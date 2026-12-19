@@ -1,18 +1,25 @@
-<h2 class="visually-hidden">Состав заявки</h2>
-<div class="filters" role="group" aria-label="Фильтр по статусу подбора">
-  @for (option of filters(); track option.key) {
-    <button
-      class="filters__button"
-      type="button"
-      [attr.aria-pressed]="filter() === option.key"
-      [disabled]="!option.count"
-      (click)="filter.set(option.key)"
-    >
-      {{ option.label }}
-      <span class="filters__count">{{ option.count }}</span>
-    </button>
-  }
-</div>
+@if (scenario() === 'ready') {
+  <h2 class="filters filters__heading">
+    Все <span class="filters__count">{{ items().length }}</span>
+    <span class="visually-hidden">позиций заявки</span>
+  </h2>
+} @else {
+  <h2 class="visually-hidden">Состав заявки</h2>
+  <div class="filters" role="group" aria-label="Фильтр по статусу подбора">
+    @for (option of filters(); track option.key) {
+      <button
+        class="filters__button"
+        type="button"
+        [attr.aria-pressed]="filter() === option.key"
+        [disabled]="!option.count"
+        (click)="filter.set(option.key)"
+      >
+        {{ option.label }}
+        <span class="filters__count">{{ option.count }}</span>
+      </button>
+    }
+  </div>
+}
 <ul class="items" role="list">
   @for (item of visibleItems(); track item.id) {
     <li class="product" [class.product--pending]="item.status === 'pending'">

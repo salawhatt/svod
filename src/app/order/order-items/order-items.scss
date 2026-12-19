@@ -17,6 +17,7 @@
   gap: 50px;
   border-bottom: 1px solid var(--line);
 
+  &__heading,
   &__button {
     position: relative;
     display: flex;
@@ -165,7 +166,8 @@
     max-width: 390px;
     gap: 4px;
 
-    &__button {
+    &__button,
+    &__heading {
       min-height: 44px;
       font-size: 14px;
     }
@@ -230,7 +232,8 @@
 }
 
 @container (width < 330px) {
-  .filters__button {
+  .filters__button,
+  .filters__heading {
     gap: 4px;
     font-size: 12px;
   }
@@ -244,4 +247,9 @@
     grid-template-columns: 44px minmax(0, 1fr) max-content;
     column-gap: 8px;
   }
+}
+
+.filters__heading {
+  justify-content: flex-start;
+  color: var(--ink);
 }
