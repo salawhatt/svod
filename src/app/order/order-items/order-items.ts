@@ -25,7 +25,9 @@ export class OrderItems {
   private readonly groups = computed(() => {
     const pending = this.items().filter((item) => item.status === 'pending');
     const matched = this.items().filter((item) => item.status === 'matched');
-    return { all: [...pending, ...matched], pending, matched };
+    // В частичном предложении сразу показываем, что осталось за пределами счёта.
+    const all = this.scenario() === 'partial' ? [...pending, ...matched] : this.items();
+    return { all, pending, matched };
   });
 
   protected readonly filters = computed(() => {

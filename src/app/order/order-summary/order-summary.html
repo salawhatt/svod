@@ -19,8 +19,7 @@
     @if (order().processedCount === order().totalCount) {
       За все {{ order().totalCount }} позиций. Счёт обновлён.
     } @else if (order().processedCount) {
-      За {{ order().processedCount }} {{ order().processedCount === 4 ? 'позиции' : 'позиций' }}.
-      Итог может измениться.
+      За {{ order().processedCount }} из {{ order().totalCount }} позиций. Итог может измениться.
     } @else {
       Покажем сумму, когда подберём товары.
     }

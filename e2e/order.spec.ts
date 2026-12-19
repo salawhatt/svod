@@ -13,6 +13,7 @@ test('заявка открывается с девятью предложени
   await expect(page.locator('body')).toContainText('131 786 ₽');
   const rows = page.locator('app-order-items').getByRole('listitem');
   await expect(rows).toHaveCount(10);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await expect(rows.filter({ hasText: 'В заявке:' })).toHaveCount(9);
   const pending = rows.filter({ hasText: 'Тройник DN160/110' });
   await expect(pending).toContainText('В счёт не входит');
@@ -23,6 +24,24 @@ test('заявка открывается с девятью предложени
   await expect(details).toContainText('0000000000');
   await expect(details).toContainText('Учебный адрес, дом 0');
   await expect(details).toContainText('buyer@example.com');
+});
+
+test('этапы доступны с клавиатуры, в том числе на узком экране', async ({ page }) => {
+  await page.goto('./?scenario=unknown');
+  await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '9');
+  const toggle = page.getByRole('button', { name: 'Этапы' });
+  if (page.viewportSize()!.width < 960) {
+    await toggle.focus();
+    await page.keyboard.press('Enter');
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  }
+  await expect(page.locator('[aria-current="step"]')).toContainText('Подобрали 9 из 10');
+  const demo = page.getByRole('button', { name: 'Демо-режим' });
+  await demo.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('button', { name: 'Предложение готово' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(demo).toBeFocused();
 });
 
 test('смена этапа сбрасывает фильтр и обновляет сумму и доступность счёта', async ({ page }) => {
