@@ -119,6 +119,13 @@ describe('Демонстрационные сценарии', () => {
     expect(buildOrder(changed, 'ready').invoice).toBeNull();
   });
 
+  it('скрывает обе версии счёта при изменении срока отгрузки', () => {
+    const changed = structuredClone(source);
+    changed.items[0].shippingEta = '8-10 рабочих дней после оплаты';
+    expect(buildOrder(changed, 'partial').invoice).toBeNull();
+    expect(buildOrder(changed, 'ready').invoice).toBeNull();
+  });
+
   it('не теряет счёт при перестановке строк', () => {
     const reversed = { ...source, items: [...source.items].reverse() };
     expect(buildOrder(reversed, 'partial').invoice?.number).toBe('DEMO-853933');

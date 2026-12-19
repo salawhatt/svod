@@ -34,7 +34,7 @@ function matchesDocuments(source: OrderSource): boolean {
     return false;
   }
 
-  return invoiceLines.every(([id, sku, quantity, price, name]) => {
+  return invoiceLines.every(([id, sku, quantity, price, name, shippingEta]) => {
     const item = items.get(id);
     return (
       item?.status === 'matched' &&
@@ -42,7 +42,8 @@ function matchesDocuments(source: OrderSource): boolean {
       item.quantity === quantity &&
       item.unit === 'шт.' &&
       item.unitPriceKopecks === price &&
-      item.supplierName === name
+      item.supplierName === name &&
+      item.shippingEta === shippingEta
     );
   });
 }
