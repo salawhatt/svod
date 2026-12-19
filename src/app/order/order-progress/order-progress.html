@@ -1,17 +1,19 @@
 <div class="progress">
   <div class="progress__header">
     <h2 class="progress__heading">Подбор товаров</h2>
-    <h2 class="progress__summary">{{ labels()[stage()] }}</h2>
     <span class="progress__count">{{ count() }}</span>
-    <button
-      type="button"
-      class="progress__toggle"
-      aria-controls="order-steps"
-      [attr.aria-expanded]="expanded()"
-      (click)="expanded.set(!expanded())"
-    >
-      Этапы <app-icon name="chevron" [size]="15" />
-    </button>
+    @if (current() > 0) {
+      <button
+        type="button"
+        class="progress__toggle"
+        aria-label="Пройденные этапы"
+        aria-controls="order-steps"
+        [attr.aria-expanded]="expanded()"
+        (click)="expanded.set(!expanded())"
+      >
+        Этапы <app-icon name="chevron" [size]="15" />
+      </button>
+    }
   </div>
   <div
     class="progress__bar"
@@ -25,10 +27,13 @@
       <span [class.progress__filled]="$index < order().processedCount"></span>
     }
   </div>
-  @if (!expanded()) {
-    <p class="progress__note">{{ note() }}</p>
-  }
-  <ol class="steps steps--history" id="order-steps" [class.steps--open]="expanded()" role="list">
+  <ol
+    class="steps"
+    id="order-steps"
+    aria-label="Этапы заявки"
+    [class.steps--open]="expanded()"
+    role="list"
+  >
     @for (step of stages; track step) {
       <li
         class="steps__step"
@@ -55,13 +60,10 @@
         }
       </li>
     }
-  </ol>
-  <h2 class="progress__upcoming" id="upcoming-heading">Ожидаемые этапы</h2>
-  <ol class="steps steps--upcoming" aria-labelledby="upcoming-heading" role="list">
     @for (label of upcoming; track label) {
       <li class="steps__step">
         <span class="steps__marker" aria-hidden="true"></span>
-        {{ label }}
+        {{ label }}<span class="visually-hidden"> (ожидается)</span>
       </li>
     }
   </ol>

@@ -71,6 +71,14 @@ summary::-webkit-details-marker {
   width: min(1248px, calc(100% - 2 * clamp(20px, 4vw, 60px)));
   margin-inline: auto;
 }
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 @media (width < 365px) {
   .container {
     width: calc(100% - 28px);
