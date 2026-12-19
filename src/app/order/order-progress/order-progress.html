@@ -41,8 +41,15 @@
         [class.steps__step--past]="$index < current()"
         [attr.aria-current]="step === stage() ? 'step' : null"
       >
-        <span class="steps__marker">
-          @if ($index < current()) {
+        <span class="steps__marker" aria-hidden="true">
+          @if (step === stage()) {
+            <svg width="30" height="30" viewBox="-15 -15 30 30" fill="currentColor">
+              <circle r="15" fill="#ebe9fe" />
+              <circle r="10" />
+              <circle r="8" fill="white" />
+              <circle r="5" />
+            </svg>
+          } @else if ($index < current()) {
             <app-icon name="check" [size]="14" />
           }
         </span>
