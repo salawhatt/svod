@@ -5,7 +5,7 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  padding: 25px 25px 18px;
+  padding: 25px;
   &::before {
     content: '';
     position: absolute;
@@ -83,17 +83,10 @@
       outline-color: white;
     }
   }
-  &__warning {
-    text-align: center;
-    font-size: 13px;
-    color: #dad9ff;
-    margin-top: 15px;
-    line-height: 18px;
-  }
 }
 @media (width < 700px), (min-width: 960px) and (max-width: 1150px) {
   .summary {
-    padding: 19px 19px 13px;
+    padding: 19px;
     &__header {
       font-size: 13px;
     }
@@ -114,10 +107,6 @@
     &__download {
       margin-top: 13px;
       min-height: 45px;
-    }
-    &__warning {
-      font-size: 12.5px;
-      margin-top: 10px;
     }
   }
 }
