@@ -26,7 +26,7 @@ describe('Демонстрационные сценарии', () => {
     }
   });
 
-  it('считает первые четыре предложения до выставления счёта', () => {
+  it('выбирает одни и те же четыре предложения независимо от порядка строк', () => {
     const order = buildOrder(source, 'matching');
     expect(order.items.slice(0, 4)).toEqual(source.items.slice(0, 4));
     expect(order).toMatchObject({
@@ -35,6 +35,9 @@ describe('Демонстрационные сценарии', () => {
       totalKopecks: 5_473_400,
       invoice: null,
     });
+    const reversed = buildOrder({ ...source, items: [...source.items].reverse() }, 'matching');
+    expect(reversed.items).toEqual([...order.items].reverse());
+    expect(reversed.totalKopecks).toBe(order.totalKopecks);
   });
 
   it('показывает исходный счёт только на девять подобранных позиций', () => {

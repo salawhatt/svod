@@ -1,3 +1,4 @@
+import { finalInvoice, firstOfferIds, lastOffer } from '../demo/order-data';
 import {
   summarizeItems,
   type Order,
@@ -18,29 +19,25 @@ function withoutOffer(item: OrderItem): OrderItem {
   };
 }
 
-function withFinalOffer(item: OrderItem): OrderItem {
-  if (item.id !== 10 || item.status !== 'pending') {
-    return item;
-  }
-
-  const unitPriceKopecks = 148_000;
-  return {
-    ...item,
-    status: 'matched',
-    supplierName: 'Тройник ПВХ для наружной канализации DN160/110, 45°',
-    supplierSku: 'DEMO-010',
-    unitPriceKopecks,
-    lineTotalKopecks: unitPriceKopecks * item.quantity,
-    shippingEta: '5-7 рабочих дней после оплаты',
-  };
-}
-
 export function buildOrder(source: OrderSource, scenario: Scenario): Order {
-  const items = source.items.map((item, index) => {
-    if (scenario === 'received' || (scenario === 'matching' && index >= 4)) {
+  const items = source.items.map((item) => {
+    if (scenario === 'received' || (scenario === 'matching' && !firstOfferIds.has(item.id))) {
       return withoutOffer(item);
     }
-    return scenario === 'ready' ? withFinalOffer(item) : item;
+    if (
+      scenario === 'ready' &&
+      item.status === 'pending' &&
+      item.id === lastOffer.id &&
+      item.clientName === lastOffer.clientName &&
+      item.unit === lastOffer.unit
+    ) {
+      return {
+        ...lastOffer,
+        quantity: item.quantity,
+        lineTotalKopecks: lastOffer.unitPriceKopecks * item.quantity,
+      };
+    }
+    return item;
   });
 
   let invoice: Order['invoice'] = null;
@@ -53,12 +50,7 @@ export function buildOrder(source: OrderSource, scenario: Scenario): Order {
       totalKopecks: source.totalKopecks,
     };
   } else if (scenario === 'ready') {
-    invoice = {
-      number: `${source.invoice.number}-2`,
-      filename: 'invoice-final.pdf',
-      paymentStatus: 'unpaid',
-      totalKopecks: 13_770_600,
-    };
+    invoice = finalInvoice;
   }
 
   return {

@@ -26,13 +26,7 @@
     }
   </div>
   @if (!expanded()) {
-    <p class="progress__note">
-      @if (stage() === 'partial') {
-        Когда найдём тройник, обновим счёт. Пока от вас ничего не требуется.
-      } @else {
-        {{ notes[stage()] }}
-      }
-    </p>
+    <p class="progress__note">{{ note() }}</p>
   }
   <ol class="steps" id="order-steps" [class.steps--open]="expanded()" role="list">
     @for (step of stages; track step) {
@@ -55,7 +49,7 @@
         </span>
         {{ labels()[step] }}
         @if (step === stage()) {
-          <p class="steps__note">{{ notes[step] }}</p>
+          <p class="steps__note">{{ note() }}</p>
         } @else if (stage() === 'partial' && step === 'ready') {
           <p class="steps__note">Обновим счёт на все {{ order().totalCount }} позиций.</p>
         }

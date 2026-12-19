@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input, linkedSignal } fro
 
 import { Icon } from '../../shared/icon/icon';
 import { scenarios, type Order, type Scenario } from '../order.model';
-import { stageNames } from '../stages';
+import { stageNames, stageNote } from '../stages';
 
 @Component({
   selector: 'app-order-progress',
@@ -34,11 +34,5 @@ export class OrderProgress {
       this.stage() === 'partial' ? `Подобрали ${this.count()} позиций` : 'Часть товаров подобрана',
   }));
 
-  protected readonly notes: Record<Scenario, string> = {
-    received: 'Проверяем заявку и скоро начнём подбор. Пока от вас ничего не требуется.',
-    matching:
-      'Сверяем цены и сроки отгрузки. Счёт появится после проверки. Пока от вас ничего не требуется.',
-    partial: 'Ещё ищем тройник DN160/110 45°. Пока от вас ничего не требуется.',
-    ready: 'Проверьте предложение и скачайте обновлённый счёт. Он заменяет предыдущий.',
-  };
+  protected readonly note = computed(() => stageNote(this.stage(), this.order()));
 }
