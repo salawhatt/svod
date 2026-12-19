@@ -1,0 +1,72 @@
+<h2 class="visually-hidden">Состав заявки</h2>
+<div class="filters" role="group" aria-label="Фильтр по статусу подбора">
+  @for (option of filters(); track option.key) {
+    <button
+      class="filters__button"
+      type="button"
+      [attr.aria-pressed]="filter() === option.key"
+      [disabled]="!option.count"
+      (click)="filter.set(option.key)"
+    >
+      {{ option.label }}
+      <span class="filters__count">{{ option.count }}</span>
+    </button>
+  }
+</div>
+<ul class="items" role="list">
+  @for (item of visibleItems(); track item.id) {
+    <li class="product" [class.product--pending]="item.status === 'pending'">
+      @if (item.status === 'matched') {
+        <img
+          class="product__image"
+          [src]="'products/' + item.supplierSku + '.webp'"
+          alt=""
+          width="72"
+          height="72"
+        />
+        <h3 class="product__name">
+          <span class="visually-hidden">Предложение поставщика: </span>{{ item.supplierName }}
+        </h3>
+        <p class="product__request">
+          <app-icon name="corner-down-right" [size]="16" />
+          <span>В заявке: {{ item.clientName }}</span>
+        </p>
+        <p class="product__cost">
+          {{ item.quantity }}&nbsp;{{ item.unit }} × {{ item.unitPriceKopecks | price }}
+        </p>
+        <p class="product__total">
+          <span class="visually-hidden">Сумма: </span>{{ item.lineTotalKopecks | price }}
+        </p>
+        <p class="product__delivery">
+          <app-icon name="truck" [size]="17" />
+          @if (item.shippingEta) {
+            <span>Отгрузка {{ item.shippingEta.replace('-', '–') }}</span>
+          } @else {
+            Срок отгрузки уточняется
+          }
+        </p>
+      } @else {
+        <img
+          class="product__image"
+          [src]="item.id === 10 ? 'products/pending.svg' : 'products/awaiting.svg'"
+          alt=""
+          width="72"
+          height="72"
+        />
+        <h3 class="product__name">{{ item.clientName }}</h3>
+        <p class="product__quantity">{{ item.quantity }}&nbsp;{{ item.unit }}</p>
+        <p class="product__status">
+          @if (scenario() === 'received') {
+            Подбор ещё не начался.
+          } @else {
+            <span>Подбираем товар<span class="product__detail"> у поставщиков</span>.</span>
+          }
+          @if (scenario() === 'partial') {
+            <span>В счёт не входит.</span>
+          }
+        </p>
+        <p class="product__delivery">Цену и срок отгрузки сообщим позже.</p>
+      }
+    </li>
+  }
+</ul>

@@ -1,0 +1,247 @@
+:host {
+  display: block;
+  container-type: inline-size;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.filters {
+  display: flex;
+  gap: 50px;
+  border-bottom: 1px solid var(--line);
+
+  &__button {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 49px;
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: -0.18px;
+    color: var(--secondary);
+
+    &:disabled {
+      cursor: default;
+      color: var(--muted);
+    }
+
+    &:hover:enabled,
+    &[aria-pressed='true'] {
+      color: var(--accent-text);
+    }
+
+    &[aria-pressed='true']::after {
+      content: '';
+      position: absolute;
+      inset: auto 0 -1px;
+      height: 3px;
+      background: var(--accent);
+      border-radius: 2px;
+    }
+  }
+
+  &__count {
+    min-width: 23px;
+    padding: 2px 7px;
+    color: var(--muted);
+    background: #f1f2f7;
+    font-size: 12.5px;
+    font-weight: 570;
+    line-height: 17px;
+    border-radius: 6px;
+  }
+
+  [aria-pressed='true'] &__count {
+    color: var(--accent-text);
+    background: #eeebff;
+  }
+}
+
+.items {
+  list-style: none;
+}
+
+.product {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) max-content;
+  grid-template-areas:
+    'image name total'
+    'image request cost'
+    'image delivery delivery';
+  gap: 6px 20px;
+  padding: 25px 0 24px;
+  border-bottom: 1px solid var(--line);
+  color: var(--secondary);
+  font-size: 14px;
+  font-weight: 440;
+  line-height: 20px;
+  letter-spacing: -0.12px;
+  overflow-wrap: anywhere;
+
+  &__image {
+    grid-area: image;
+    width: 100%;
+    height: auto;
+    margin-top: 2px;
+    align-self: start;
+  }
+
+  &__name,
+  &__quantity,
+  &__total {
+    color: var(--ink);
+    font-size: 16.5px;
+    font-weight: 600;
+    line-height: 22px;
+    letter-spacing: -0.27px;
+  }
+
+  &__name {
+    grid-area: name;
+    text-wrap: pretty;
+  }
+
+  &__quantity,
+  &__total {
+    grid-area: total;
+    text-align: right;
+  }
+
+  &__total {
+    font-weight: 640;
+    font-size: 18px;
+  }
+
+  &__cost {
+    grid-area: cost;
+    text-align: right;
+  }
+
+  &__status {
+    grid-area: request;
+    grid-column-end: -1;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    column-gap: 4px;
+  }
+
+  &__request {
+    grid-area: request;
+  }
+
+  &__request,
+  &__delivery {
+    display: flex;
+    gap: 6px;
+
+    app-icon {
+      flex: none;
+      color: var(--muted);
+      line-height: 1;
+      padding-top: 2px;
+    }
+  }
+
+  &__delivery {
+    grid-area: delivery;
+    margin-top: 2px;
+    color: var(--muted);
+    font-size: 13.5px;
+  }
+}
+
+@container (width < 620px) {
+  .filters {
+    justify-content: space-between;
+    max-width: 390px;
+    gap: 4px;
+
+    &__button {
+      min-height: 44px;
+      font-size: 14px;
+    }
+  }
+
+  .product {
+    grid-template-columns: 54px minmax(0, 1fr) max-content;
+    grid-template-areas:
+      'image name name'
+      'image request request'
+      '. cost total'
+      '. delivery delivery';
+    gap: 4px 14px;
+    padding: 22px 0;
+    font-size: 13.5px;
+    line-height: 19px;
+
+    &__name {
+      font-size: 15.5px;
+      line-height: 21px;
+    }
+
+    &__cost,
+    &__total {
+      margin-top: 9px;
+      line-height: 22px;
+    }
+
+    &__cost {
+      text-align: left;
+      font-size: 14px;
+    }
+
+    &__total {
+      font-size: 16.5px;
+    }
+
+    &--pending {
+      grid-template-areas:
+        'image name total'
+        'image request request'
+        'image delivery delivery';
+    }
+
+    &__quantity {
+      font-size: 15px;
+    }
+
+    &__status {
+      justify-content: start;
+    }
+
+    &__detail {
+      display: none;
+    }
+
+    &__delivery {
+      font-size: 13px;
+      text-wrap: pretty;
+    }
+  }
+}
+
+@container (width < 330px) {
+  .filters__button {
+    gap: 4px;
+    font-size: 12px;
+  }
+
+  .filters__count {
+    min-width: 18px;
+    padding-inline: 4px;
+  }
+
+  .product {
+    grid-template-columns: 44px minmax(0, 1fr) max-content;
+    column-gap: 8px;
+  }
+}
