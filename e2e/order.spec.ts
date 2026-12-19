@@ -16,6 +16,7 @@ test('заявка открывается с девятью предложени
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await expect(rows.filter({ hasText: 'В заявке:' })).toHaveCount(9);
   const pending = rows.filter({ hasText: 'Тройник DN160/110' });
+  await expect(pending.locator('img')).toHaveAttribute('src', 'products/awaiting.svg');
   await expect(pending).toContainText('В счёт не входит');
   await expect(pending).not.toContainText('₽');
 
@@ -48,6 +49,8 @@ test('смена этапа сбрасывает фильтр и обновля�
   await page.goto('./');
   const items = page.locator('app-order-items');
   const rows = items.getByRole('listitem');
+  const placeholders = rows.locator('img[src="products/awaiting.svg"]');
+  const photos = rows.locator('img[src$=".webp"]');
   const invoice = page.getByRole('link', { name: 'Скачать счёт' });
   await items.getByRole('button', { name: 'Подобрано' }).click();
   await expect(rows).toHaveCount(9);
@@ -57,17 +60,24 @@ test('смена этапа сбрасывает фильтр и обновля�
   await selectScenario(page, 'Заявка получена');
   await expect(items.getByRole('button', { name: 'Все' })).toHaveAttribute('aria-pressed', 'true');
   await expect(rows).toHaveCount(10);
+  await expect(placeholders).toHaveCount(10);
   await expect(items.getByRole('button', { name: 'Подобрано' })).toBeDisabled();
   await expect(invoice).toHaveCount(0);
 
   await selectScenario(page, 'Подбираем товары');
+  await expect(placeholders).toHaveCount(6);
+  await expect(photos).toHaveCount(4);
   await expect(rows.filter({ hasText: 'В заявке:' })).toHaveCount(4);
   await expect(page.locator('body')).toContainText('54 734 ₽');
   await expect(invoice).toHaveCount(0);
 
   await selectScenario(page, 'Частично готова');
+  await expect(placeholders).toHaveCount(1);
+  await expect(photos).toHaveCount(9);
   await expect(invoice).toBeVisible();
   await selectScenario(page, 'Предложение готово');
+  await expect(photos).toHaveCount(10);
+  await expect(placeholders).toHaveCount(0);
   await expect(rows.filter({ hasText: 'В заявке:' })).toHaveCount(10);
   await expect(page.locator('body')).toContainText('137 706 ₽');
   await expect(items.getByRole('heading', { name: /Все 10/ })).toBeVisible();

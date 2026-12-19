@@ -53,13 +53,7 @@
           }
         </p>
       } @else {
-        <img
-          class="product__image"
-          [src]="item.id === 10 ? 'products/pending.svg' : 'products/awaiting.svg'"
-          alt=""
-          width="72"
-          height="72"
-        />
+        <img class="product__image" src="products/awaiting.svg" alt="" width="72" height="72" />
         <h3 class="product__name">{{ item.clientName }}</h3>
         <p class="product__quantity">{{ item.quantity }}&nbsp;{{ item.unit }}</p>
         <p class="product__status">
