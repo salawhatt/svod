@@ -20,6 +20,17 @@ function withoutOffer(item: OrderItem): OrderItem {
   };
 }
 
+function resolveStage(scenario: Scenario, processed: number, total: number): Scenario {
+  if (scenario === 'received') {
+    return 'received';
+  }
+  if (processed === total) {
+    return 'ready';
+  }
+  // До публикации первого предложения цены ещё проверяют.
+  return scenario === 'matching' || processed === 0 ? 'matching' : 'partial';
+}
+
 export function buildOrder(source: OrderSource, scenario: Scenario): Order {
   const items = source.items.map((item) => {
     if (scenario === 'received' || (scenario === 'matching' && !firstOfferIds.has(item.id))) {
@@ -41,8 +52,7 @@ export function buildOrder(source: OrderSource, scenario: Scenario): Order {
   });
 
   const summary = summarizeItems(items);
-  const stage =
-    scenario === 'ready' && summary.processedCount < summary.totalCount ? 'partial' : scenario;
+  const stage = resolveStage(scenario, summary.processedCount, summary.totalCount);
   const invoice =
     stage === 'partial' || stage === 'ready'
       ? selectInvoice(source, stage, summary.totalKopecks)

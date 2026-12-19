@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import fixture from '../../../public/data/order.json';
-import { orderSchema } from './order.model';
+import { orderSchema, summarizeItems } from './order.model';
 import { buildOrder } from './order-scenarios';
 import { stageNote } from './stages';
 
@@ -10,6 +10,7 @@ describe('Демонстрационные сценарии', () => {
   it('до начала подбора нет суммы, счёта и статуса оплаты', () => {
     const order = buildOrder(source, 'received');
     expect(order).toMatchObject({
+      stage: 'received',
       totalCount: 10,
       processedCount: 0,
       totalKopecks: null,
@@ -31,6 +32,7 @@ describe('Демонстрационные сценарии', () => {
     const order = buildOrder(source, 'matching');
     expect(order.items.slice(0, 4)).toEqual(source.items.slice(0, 4));
     expect(order).toMatchObject({
+      stage: 'matching',
       totalCount: 10,
       processedCount: 4,
       totalKopecks: 5_473_400,
@@ -41,9 +43,31 @@ describe('Демонстрационные сценарии', () => {
     expect(reversed.totalKopecks).toBe(order.totalKopecks);
   });
 
+  it.each([
+    [10, 'partial'],
+    [11, 'partial'],
+    [12, 'ready'],
+  ] as const)('определяет этап при %i подобранных позициях из 12', (count, stage) => {
+    const items = Array.from({ length: 12 }, (_, index) => ({
+      ...(index < count ? source.items[0] : source.items[9]),
+      id: index + 1,
+    }));
+    const data = orderSchema.parse({ ...source, items, ...summarizeItems(items) });
+    const order = buildOrder(data, 'partial');
+
+    expect(order).toMatchObject({ stage, processedCount: count, totalCount: 12, invoice: null });
+  });
+
+  it('завершает подбор, если первые предложения покрывают всю заявку', () => {
+    const items = source.items.slice(0, 3);
+    const data = orderSchema.parse({ ...source, items, ...summarizeItems(items) });
+    expect(buildOrder(data, 'matching').stage).toBe('ready');
+  });
+
   it('показывает исходный счёт только на девять подобранных позиций', () => {
     const order = buildOrder(source, 'partial');
     expect(order).toMatchObject({
+      stage: 'partial',
       processedCount: 9,
       totalKopecks: 13_178_600,
       items: fixture.items,
@@ -66,6 +90,7 @@ describe('Демонстрационные сценарии', () => {
       lineTotalKopecks: 592_000,
     });
     expect(order).toMatchObject({
+      stage: 'ready',
       processedCount: 10,
       totalKopecks: 13_770_600,
       invoice: {
